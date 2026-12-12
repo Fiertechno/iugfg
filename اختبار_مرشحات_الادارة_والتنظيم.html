@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار التفاعلي الشامل - مرشحات وأسئلة الإدارة والتنظيم</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f3f6f5;
+            color: #1e293b;
+            font-family: 'Tajawal', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:not(:disabled):hover {
+            transform: translateX(-4px);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- الشريط العلوي الثابت -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-teal-800 tracking-tight flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200">
+                            ✓
+                        </span>
+                        مرشحات وأسئلة الامتحانات المشتركة - الإدارة والتنظيم
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">مستخرجة ومدققة بالكامل حسب ملزمة أ.م.د. آزاد حسن عبدالله (40 سؤالاً)</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <button id="toggleAnswersBtn" onclick="toggleShowAllAnswers()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm transition-all active:scale-95 cursor-pointer">
+                        <span id="toggleAnswersText">👁️ إظهار كافة الإجابات</span>
+                    </button>
+
+                    <button onclick="resetQuiz()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all active:scale-95 cursor-pointer">
+                        <span>🔄 إعادة الاختبار</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط الإحصائيات -->
+            <div class="mt-3 pt-3 border-t border-slate-100">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-2">
+                    <div class="flex items-center gap-3 sm:gap-5">
+                        <span class="font-bold text-slate-600">
+                            المجاب: <span id="answeredCount" class="text-slate-900">0</span> / 40
+                        </span>
+                        <span class="font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200/70">
+                            ✓ صحيح: <span id="correctCount">0</span>
+                        </span>
+                        <span class="font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-lg border border-rose-200/70">
+                            ✗ خطأ: <span id="wrongCount">0</span>
+                        </span>
+                    </div>
+                    <div class="font-bold text-teal-800">
+                        نسبة الإنجاز: <span id="progressPercent">0%</span>
+                    </div>
+                </div>
+                <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- تصفية الأقسام -->
+            <nav id="sectionFilters" class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></nav>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+        <div class="mb-6 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <span class="text-xs font-bold text-teal-600 bg-teal-50 px-2.5 py-1 rounded-lg">المجموعة المعروضة</span>
+                <h2 id="currentSectionTitle" class="text-lg sm:text-xl font-extrabold text-slate-800 mt-1.5">جميع الأسئلة المستخرجة (40 سؤالاً)</h2>
+            </div>
+            <div class="text-sm text-slate-500 font-medium">
+                العدد: <span id="displayedQuestionsCount" class="font-bold text-slate-800">40</span>
+            </div>
+        </div>
+
+        <div id="questionsContainer" class="space-y-5"></div>
+    </main>
+
+    <script>
+        const sections = [
+            { id: 'all', title: 'جميع الأسئلة المستخرجة (40 سؤالاً)', shortTitle: 'الكل (40)' },
+            { id: 1, title: 'أولاً: مرشحات أ.م.د. آزاد حسن عبدالله - المجموعة الأولى (1 - 10)', shortTitle: 'مرشحات د. آزاد (1)' },
+            { id: 2, title: 'ثانياً: مرشحات أ.م.د. آزاد حسن عبدالله - المجموعة الثانية (11 - 20)', shortTitle: 'مرشحات د. آزاد (2)' },
+            { id: 3, title: 'ثالثاً: أسئلة الامتحانات المشتركة 2025-2026 - الجزء الأول (21 - 34)', shortTitle: 'الامتحانات المشتركة' },
+            { id: 4, title: 'رابعاً: أسئلة التنظيم والقيادة ونظرياتها - الجزء الثاني (35 - 40)', shortTitle: 'القيادة والنظريات' }
+        ];
+
+        const optionLetters = ['أ', 'ب', 'ج'];
+
+        const questionsData = [
+            // المجموعة الأولى: مرشحات د. آزاد (صفحة 1 و 8)
+            {
+                id: 1, section: 1,
+                q: "مفهوم الإدارة حديثة النشأة كـ:",
+                options: ["علم مستقل", "علم غير مستقل", "علم اجتماعي"],
+                correct: 0,
+                note: "ورد في الملزمة ص1: (مع أنها حديثة النشأة كعلم مستقل)."
+            },
+            {
+                id: 2, section: 1,
+                q: "الإدارة من حيث وظائفها تنطوي على:",
+                options: ["التخطيط والتنظيم", "التوجيه والرقابة", "كل ما ذكر سابقاً"],
+                correct: 2,
+                note: "وظائفها هي: التخطيط والتنظيم والتوجيه والرقابة (ص1)."
+            },
+            {
+                id: 3, section: 1,
+                q: "الإدارة مستمرة وهي:",
+                options: ["تأتي صفة الاستمرار لأنها تعمل على إشباع حاجات الأفراد المتغيرة باستمرار", "تأتي صفة غير الاستمرار", "تأتي صفة بين الاستمرار وغير الاستمرار"],
+                correct: 0,
+                note: "مطابق لدلالة الاستمرارية في الملزمة ص2."
+            },
+            {
+                id: 4, section: 1,
+                q: "الإدارة عملية وهي:",
+                options: ["تعبير عن تفاعل النظام الإداري مع البيئة الخارجية والداخلية", "تعبير عن تفاعل النظام الإداري مع الموارد البشرية والمادية", "كل ما ذكر سابقاً"],
+                correct: 2,
+                note: "ورد في الملزمة ص2: (تفاعل النظام الإداري مع البيئة الخارجية والداخلية والموارد البشرية والمادية) — ملاحظة: في الورقة وُضعت علامة خطأ على (A) لأن (C: كل ما ذكر سابقاً) هو الأدق والأشمل."
+            },
+            {
+                id: 5, section: 1,
+                q: "مفهوم الرياضة:",
+                options: ["يمكن التوصل إلى قناعة ثابتة وهي أن الرياضة لها علاقة بالسياسة والتنمية", "يمكن التوصل إلى قناعة ثابتة وهي أن الرياضة لها علاقة بصحة الفرد فقط", "يمكن التوصل إلى قناعة ثابتة وهي أن الرياضة لها علاقة بالعلاقة الاجتماعية فقط"],
+                correct: 0,
+                note: "ورد بالنص في الملزمة ص3 تحت عنوان مفهوم الرياضة."
+            },
+            {
+                id: 6, section: 1,
+                q: "الإدارة الوسطى:",
+                options: ["وهي تلعب دوراً وسطاً بين الإدارة العليا والإدارة المباشرة", "وهي تلعب دوراً وسطاً بين الإدارة الوسطى والإدارة المباشرة", "وهي تلعب دور وسيط بين الإدارة الوسطى والإدارة العليا"],
+                correct: 0,
+                note: "مطابق لنص الملزمة ص7."
+            },
+            {
+                id: 7, section: 1,
+                q: "المهارة الإدارية الرياضية وهي:",
+                options: ["فنية وإدارية وإنسانية", "فنية وإدارية", "إدارية وإنسانية"],
+                correct: 0,
+                note: "مطابق لنص الملزمة ص7."
+            },
+            {
+                id: 8, section: 1,
+                q: "المدى الزمني للتخطيط طويل الأجل يمتد من:",
+                options: ["(3 - 5) سنوات", "(2 - 3) سنوات", "(1 - 5) سنوات"],
+                correct: 0,
+                note: "مطابق لنص الملزمة ص14."
+            },
+            {
+                id: 9, section: 1,
+                q: "التخطيط هو:",
+                options: ["الوظيفة الثانية من وظائف الإدارة", "ليس وظيفة من وظائف الإدارة", "الوظيفة الأولى من وظائف الإدارة"],
+                correct: 2,
+                note: "مطابق لنص الملزمة ص12: (غالباً ما يعد التخطيط الوظيفة الأولى من وظائف الإدارة)."
+            },
+            {
+                id: 10, section: 1,
+                q: "التنظيم غير الرسمي:",
+                options: ["عبارة عن شبكة من العلاقات الاجتماعية والشخصية التلقائية", "عبارة عن شبكة غير العلاقات الاجتماعية والشخصية التلقائية", "كل ما ذكر سابقاً"],
+                correct: 0,
+                note: "مطابق لنص الملزمة ص24."
+            },
+
+            // المجموعة الثانية: مرشحات د. آزاد (صفحة 7)
+            {
+                id: 11, section: 2,
+                q: "مفهوم الإدارة من حيث طبيعتها فرع من:",
+                options: ["العلوم الإنسانية", "العلوم الاجتماعية", "العلوم السياسية"],
+                correct: 0,
+                note: "ورد في الملزمة ص1: (فمن حيث طبيعتها تعد الإدارة فرعاً من فروع العلوم الإنسانية)."
+            },
+            {
+                id: 12, section: 2,
+                q: "المدى الزمني للتخطيط متوسط الأجل فترة تتراوح ما بين:",
+                options: ["(1 - 3) سنوات", "(1 - 9) سنوات", "(2 - 5) سنوات"],
+                correct: 0,
+                note: "ورد في الملزمة ص15: (تتراوح ما بين 1-3 سنوات في معظم الأحيان)."
+            },
+            {
+                id: 13, section: 2,
+                q: "مراحل التخطيط الرياضي هي:",
+                options: ["مرحلة الإعداد ومرحلة الإقرار", "مرحلة الإعداد ومرحلة التنفيذ", "مرحلة الإعداد والإقرار والتنفيذ والمتابعة والتقييم"],
+                correct: 2,
+                note: "مطابق لنص الملزمة ص18-19."
+            },
+            {
+                id: 14, section: 2,
+                q: "أنواع التنظيم هي:",
+                options: ["التنظيم الرسمي والتنظيم غير الرسمي", "التنظيم الرأسي والتنظيم الوظيفي والتنظيم الرأسي الوظيفي (الاستشاري)", "كل ما ذكر سابقاً"],
+                correct: 0,
+                note: "التقسيم الرئيسي لأنواع التنظيم هو: أولاً التنظيم الرسمي، ثانياً التنظيم غير الرسمي (ص22-24)."
+            },
+            {
+                id: 15, section: 2,
+                q: "التنظيم الرسمي:",
+                options: ["وهو التنظيم الذي تنص اللوائح والقوانين داخل المؤسسة على وجوده", "وهو التنظيم الذي لم تنص اللوائح والقوانين داخل المؤسسة على وجوده", "كل ما ذكر سابقاً"],
+                correct: 0,
+                note: "مطابق لنص الملزمة ص22."
+            },
+            {
+                id: 16, section: 2,
+                q: "التنظيم الرأسي:",
+                options: ["يطلق على هذا النوع من التنظيم (التنظيم التنفيذي)", "يطلق على هذا النوع من التنظيم (التنظيم المباشر والعسكري)", "كل ما ذكر سابقاً"],
+                correct: 2,
+                note: "ورد في الملزمة ص22: (يطلق على هذا النوع عدة مسميات منها التنظيم التنفيذي، التنظيم المباشر، التنظيم العسكري)."
+            },
+            {
+                id: 17, section: 2,
+                q: "التوجيه:",
+                options: ["وهو إرشاد وتحفيز الموظفين باتجاه أهداف المنظمة", "وهو إرشاد الموظفين باتجاه أهداف المنظمة فقط", "لتحفيز الموظفين باتجاه أهداف المنظمة فقط"],
+                correct: 0,
+                note: "مطابق لنص الملزمة ص10: (التوجيه: إرشاد وتحفيز الموظفين باتجاه أهداف المنظمة)."
+            },
+            {
+                id: 18, section: 2,
+                q: "التنسيق يُعد:",
+                options: ["إحدى خصائص العملية الإدارية", "إحدى خصائص عملية التوظيف", "إحدى خصائص عملية الرقابة"],
+                correct: 0,
+                note: "مطابق لنص الملزمة ص11 ضمن خصائص العملية الإدارية."
+            },
+            {
+                id: 19, section: 2,
+                q: "مستويات الإدارة الرياضية هي:",
+                options: ["الإدارة العليا - الإدارة الوسطى - الإدارة المباشرة", "الإدارة العليا - الإدارة الوسطى", "الإدارة العليا - المباشرة"],
+                correct: 0,
+                note: "مطابق لنص الملزمة ص6-7."
+            },
+            {
+                id: 20, section: 2,
+                q: "أنواع التخطيط من حيث المدى الزمني:",
+                options: ["الطويل الأجل والمتوسط الأجل والقصير الأجل", "المتوسط الأجل والقصير الأجل", "القصير الأجل والطويل الأجل"],
+                correct: 0,
+                note: "مطابق لنص الملزمة ص14-15."
+            },
+
+            // المجموعة الثالثة: أسئلة الامتحانات المشتركة 2025-2026 (صفحة 2، 3، 4، 5)
+            {
+                id: 21, section: 3,
+                q: "تعتبر المهارات الفنية جزءاً من المهارات الإدارية وتشمل:",
+                options: ["المعرفة (والإجراءات والأساليب المرتبطة بنوع النشاط)", "فهم العلاقات المتبادلة", "كيفية التعامل باختلاف المواقف"],
+                correct: 0,
+                note: "مطابق للملزمة ص7 (المهارات الفنية تتمثل في المعرفة، أما فهم العلاقات فإدارية، والتعامل مع المواقف فإنسانية) — ملاحظة: في الورقة كان التحديد على (ج) وهو خطأ، والصحيح (أ)."
+            },
+            {
+                id: 22, section: 3,
+                q: "الإجراءات تعتبر من عناصر التخطيط وتشمل:",
+                options: ["خطة نمطية (توضح كيف يتم تنفيذ العمل الواحد)", "مجموعة أهداف", "مجموعة مبادئ"],
+                correct: 0,
+                note: "مطابق للملزمة ص17: (الإجراء هو خطة نمطية توضح كيف يتم تنفيذ العمل الواحد)."
+            },
+            {
+                id: 23, section: 3,
+                q: "من أهداف الإدارة استخدام الموارد:",
+                options: ["بأقل قدر من الكفاية", "بأكبر قدر من الكفاية (استغلال أمثل بأقل جهد وتكلفة)", "بمتوسط قدر من الكفاية"],
+                correct: 1,
+                note: "تنبيه مهم: في الورقة تم اختيار (أ: بأقل قدر من الكفاية) وهو خطأ؛ الصحيح حسب الملزمة ص2 هو الاستغلال الأمثل وتحقيق الكفاءة الإنتاجية بأكبر قدر من الكفاية وأقل تكلفة."
+            },
+            {
+                id: 24, section: 3,
+                q: "التنظيم هو أحد العمليات الإدارية حيث يقوم على:",
+                options: ["تحديد العلاقات", "تحديد السلطات", "أ + ب معاً"],
+                correct: 2,
+                note: "مطابق للملزمة ص19-20 (تحديد السلطات والصلاحيات والعلاقات الرسمية)."
+            },
+            {
+                id: 25, section: 3,
+                q: "بطريقة التسقيط الفردي في تنظيم بطولة رياضية عندما يكون عدد الفرق المشاركة (11) فريقاً، تكون عدد المباريات:",
+                options: ["11 مباراة", "12 مباراة", "13 مباراة"],
+                correct: 0,
+                note: "ملاحظة: خارج الملزمة المرفقة (تنظيم البطولات)، وقانونها: (ن - 1) أي 11 - 1 = 10 مباريات! جميع الخيارات (11، 12، 13) غير دقيقة رياضياً، وأقربها في الورقة (أ: 11) ولهذا وُضعت علامة (X) بجانب السؤال في الورقة."
+            },
+            {
+                id: 26, section: 3,
+                q: "بطريقة التسقيط الزوجي في تنظيم بطولة رياضية عندما يكون عدد الفرق المشاركة (9) فرق، تكون عدد المباريات:",
+                options: ["16 مباراة (أو 17 في حال فوز الخاسر بالنهائي)", "18 مباراة", "20 مباراة"],
+                correct: 0,
+                note: "ملاحظة: خارج الملزمة المرفقة، وقانون التسقيط الزوجي: 2(ن - 1) = 2(9 - 1) = 16 مباراة (وقد تصل إلى 17)."
+            },
+            {
+                id: 27, section: 3,
+                q: "بطريقة التسقيط الزوجي في تنظيم بطولة رياضية عندما يكون عدد الفرق المشاركة (10) فرق، تكون عدد الفرق المنتظرة (Bye):",
+                options: ["6 فرق", "2 فريقان", "لا يوجد"],
+                correct: 0,
+                note: "ملاحظة: خارج الملزمة المرفقة، وقانون الفرق المنتظرة: أقرب مضاعف للعدد 2 أكبر من 10 هو (16)، إذن 16 - 10 = 6 فرق منتظرة (الخيار أ هو الصحيح وليس ج كما في الورقة)."
+            },
+            {
+                id: 28, section: 3,
+                q: "الإدارة من حيث وظائفها:",
+                options: ["التخطيط والتنظيم", "التوجيه والرقابة", "كل ما ذكر سابقاً"],
+                correct: 2,
+                note: "مطابق للملزمة ص1."
+            },
+            {
+                id: 29, section: 3,
+                q: "المهارة الإدارية الرياضية وهي:",
+                options: ["فنية وإدارية وإنسانية", "فنية وإدارية", "إدارية وإنسانية"],
+                correct: 0,
+                note: "مطابق للملزمة ص7."
+            },
+            {
+                id: 30, section: 3,
+                q: "التنظيم غير الرسمي:",
+                options: ["عبارة عن شبكة من العلاقات الاجتماعية والشخصية التلقائية", "عبارة عن شبكة غير العلاقات الاجتماعية والشخصية التلقائية", "أ + ب"],
+                correct: 0,
+                note: "مطابق للملزمة ص24 (والصحيح أ فقط وليس أ+ب كما أشير في الورقة)."
+            },
+            {
+                id: 31, section: 3,
+                q: "التوجيه (يزداد حجمه ووقته):",
+                options: ["كلما قل التوظيف والرقابة كلما زادت الحاجة إلى التوجيه", "كلما قل التخطيط والتنظيم كلما زادت الحاجة إلى التوجيه (في المستويات الدنيا)", "كلما قلت القيادة الإدارية كلما زادت الحاجة إلى التوجيه"],
+                correct: 1,
+                note: "مطابق للملزمة ص11 (حيث يقل التخطيط والتنظيم في المستويات الإدارية الأقل ويزداد حجم التوجيه والرقابة)."
+            },
+            {
+                id: 32, section: 3,
+                q: "التسقيط الفردي:",
+                options: ["إذا كان عدد الفرق المشتركة من قوى العدد (2) أي: (2، 4، 8، 16، 32، 64) تقسم إلى أزواج لإجراء المباريات", "إذا كان عدد الفرق المشتركة من قوى العدد (2) أي: (2، 4، 10، 16، 36، 64) تقسم إلى أزواج", "أ + ب"],
+                correct: 0,
+                note: "ملاحظة: خارج الملزمة المرفقة، وإجابتها الصحيحة (أ)."
+            },
+            {
+                id: 33, section: 3,
+                q: "التسقيط الزوجي:",
+                options: ["يتم استبعاد الفريق الذي يهزم مرتين", "يتم استبعاد الفريق الذي يهزم ثلاث مرات", "أ + ب"],
+                correct: 0,
+                note: "ملاحظة: خارج الملزمة المرفقة، وإجابتها الصحيحة (أ)."
+            },
+            {
+                id: 34, section: 3,
+                q: "الاستقطاب الجيد:",
+                options: ["أن عملية الاستقطاب تُعد أفضل الوسائل في عملية البحث عن الكفاءات", "هو العمل الذي لم يفتح جميع الأبواب ومصادر العمل المتاحة أمام المنظمة", "من خلال الاستقطاب لا تستطيع المنظمة توصيل رسالتها إلى المرشحين المحتملين"],
+                correct: 0,
+                note: "مطابق للملزمة ص27: (إن عملية الاستقطاب هي أفضل الوسائل في عملية البحث عن الكفاءات)."
+            },
+
+            // المجموعة الرابعة: أسئلة القيادة ونظرياتها والتنظيم (صفحة 6)
+            {
+                id: 35, section: 4,
+                q: "التزام الجماعة الذاتي تجاه العمل وتشجيعهم على تحمل المسؤولية هي نوع من أنواع:",
+                options: ["القيادة التسلطية", "القيادة الديمقراطية", "القيادة التبادلية"],
+                correct: 1,
+                note: "ملاحظة: خارج الملزمة المرفقة (مبحث القيادة)، وإجابتها الصحيحة (ب: القيادة الديمقراطية)."
+            },
+            {
+                id: 36, section: 4,
+                q: "نظرية اهتمت بالعاملين وبالعلاقات الإنسانية هي:",
+                options: ["النظرية السلوكية", "النظرية التحويلية", "نظرية السمات"],
+                correct: 0,
+                note: "ملاحظة: خارج الملزمة المرفقة (نظريات القيادة)، وإجابتها الصحيحة (أ: النظرية السلوكية)."
+            },
+            {
+                id: 37, section: 4,
+                q: "مجموعة من الواجبات والمسؤوليات والتي تتطلب تخصيص فرد للقيام بها (أو اختيار وتعيين الأفراد لها):",
+                options: ["عملية التوجيه", "عملية التنظيم", "عملية التوظيف (تعريف الوظيفة ضمن مبحث التوظيف)"],
+                correct: 2,
+                note: "ورد نص هذا التعريف في الملزمة ص25 في بداية مبحث (الوظيفة الثالثة: التوظيف)."
+            },
+            {
+                id: 38, section: 4,
+                q: "من مراحل التخطيط الرياضي:",
+                options: ["مرحلة البناء", "مرحلة جمع البيانات والمعلومات", "مرحلة الإعداد"],
+                correct: 2,
+                note: "مطابق للملزمة ص18."
+            },
+            {
+                id: 39, section: 4,
+                q: "من مزايا عملية التنظيم (والتنظيم الرأسي):",
+                options: ["صحة الإحصائيات والبيانات", "تحديد الواجبات بشكل واضح لكل شخص", "المرونة والبساطة"],
+                correct: 1,
+                note: "مطابق للملزمة ص20 و ص23 (تحديد الواجبات بشكل واضح لكل شخص)."
+            },
+            {
+                id: 40, section: 4,
+                q: "يُعتبر فن التعامل مع الآخرين (والقدرة على التأثير فيهم وتوجيههم):",
+                options: ["التوظيف", "القيادة", "الاتصال"],
+                correct: 1,
+                note: "ملاحظة: خارج الملزمة المرفقة (تُعرف القيادة بأنها فن التأثير والتعامل مع الآخرين لتحقيق الأهداف؛ في الورقة أُشير خطأً إلى أ: التوظيف)."
+            }
+        ];
+
+        let userAnswers = {};
+        let showAllAnswers = false;
+        let currentSection = 'all';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSectionFilters();
+            renderQuestions();
+            updateStats();
+        });
+
+        function renderSectionFilters() {
+            const container = document.getElementById('sectionFilters');
+            container.innerHTML = sections.map(sec => {
+                const isActive = currentSection === sec.id;
+                const activeClasses = isActive
+                    ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-teal-50 hover:text-teal-800';
+                return `
+                    <button onclick="filterBySection('${sec.id}')" 
+                        class="whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${activeClasses}">
+                        ${sec.shortTitle}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function filterBySection(secId) {
+            currentSection = secId === 'all' ? 'all' : Number(secId);
+            const sectionObj = sections.find(s => s.id === currentSection);
+            document.getElementById('currentSectionTitle').textContent = sectionObj ? sectionObj.title : 'جميع الأسئلة';
+            renderSectionFilters();
+            renderQuestions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            const filteredQuestions = currentSection === 'all'
+                ? questionsData
+                : questionsData.filter(q => q.section === currentSection);
+
+            document.getElementById('displayedQuestionsCount').textContent = filteredQuestions.length;
+
+            let html = '';
+            let lastRenderedSection = null;
+
+            filteredQuestions.forEach(item => {
+                if (currentSection === 'all' && item.section !== lastRenderedSection) {
+                    lastRenderedSection = item.section;
+                    const secInfo = sections.find(s => s.id === item.section);
+                    html += `
+                        <div class="pt-4 pb-1">
+                            <div class="flex items-center gap-3">
+                                <span class="h-px flex-1 bg-teal-200/80"></span>
+                                <h3 class="text-sm sm:text-base font-extrabold text-teal-800 bg-teal-50 px-4 py-1.5 rounded-2xl border border-teal-200">
+                                    ${secInfo.title}
+                                </h3>
+                                <span class="h-px flex-1 bg-teal-200/80"></span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const userChoice = userAnswers[item.id];
+                const isAnswered = userChoice !== undefined;
+                const isRevealed = showAllAnswers || isAnswered;
+
+                let cardBorderClass = 'border-slate-200/90';
+                if (isAnswered) {
+                    cardBorderClass = userChoice === item.correct
+                        ? 'border-emerald-400 bg-emerald-50/20'
+                        : 'border-rose-400';
+                } else if (showAllAnswers) {
+                    cardBorderClass = 'border-teal-300';
+                }
+
+                html += `
+                    <article class="bg-white rounded-2xl p-5 sm:p-6 border-2 ${cardBorderClass} shadow-sm transition-all">
+                        <div class="flex items-start gap-3.5 mb-4">
+                            <span class="shrink-0 inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-50 text-teal-800 font-extrabold text-sm sm:text-base border border-teal-200">
+                                ${item.id}
+                            </span>
+                            <h4 class="text-base sm:text-lg font-bold ${isAnswered && userChoice === item.correct ? 'text-emerald-800' : 'text-slate-800'} leading-relaxed pt-0.5">
+                                ${item.q}
+                            </h4>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-2.5 sm:pr-12">
+                            ${item.options.map((optText, idx) => {
+                                let btnClasses = 'bg-slate-50/80 hover:bg-teal-50/60 text-slate-700 border-slate-200';
+                                let badgeClasses = 'bg-white text-slate-600 border-slate-200';
+                                let statusIcon = '';
+
+                                if (isRevealed) {
+                                    if (idx === item.correct) {
+                                        btnClasses = 'bg-emerald-50 text-emerald-950 border-emerald-500 font-bold';
+                                        badgeClasses = 'bg-emerald-600 text-white border-emerald-600';
+                                        statusIcon = `<span class="mr-auto text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">✓ الإجابة الصحيحة</span>`;
+                                    } else if (isAnswered && idx === userChoice && userChoice !== item.correct) {
+                                        btnClasses = 'bg-rose-50 text-rose-950 border-rose-500 font-bold';
+                                        badgeClasses = 'bg-rose-600 text-white border-rose-600';
+                                        statusIcon = `<span class="mr-auto text-xs font-extrabold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-lg">✗ إجابة خاطئة</span>`;
+                                    } else {
+                                        btnClasses = 'bg-slate-50/40 text-slate-400 border-slate-200/60 opacity-75';
+                                        badgeClasses = 'bg-slate-100 text-slate-400 border-slate-200';
+                                    }
+                                }
+
+                                return `
+                                    <button type="button"
+                                        onclick="selectAnswer(${item.id}, ${idx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="option-btn w-full text-right flex items-center gap-3 p-3 sm:p-3.5 rounded-xl border text-sm sm:text-base ${btnClasses} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}">
+                                        <span class="shrink-0 w-7 h-7 rounded-lg border flex items-center justify-center text-xs sm:text-sm font-extrabold ${badgeClasses}">
+                                            ${optionLetters[idx]}
+                                        </span>
+                                        <span class="leading-snug">${optText}</span>
+                                        ${statusIcon}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isRevealed && item.note ? `
+                            <div class="mt-3 sm:mr-12 text-xs sm:text-sm text-slate-600 bg-amber-50/80 border border-amber-200/80 rounded-xl p-3">
+                                <span class="font-bold text-amber-800">📌 ملاحظة التدقيق:</span> ${item.note}
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuestions();
+            updateStats();
+        }
+
+        function toggleShowAllAnswers() {
+            showAllAnswers = !showAllAnswers;
+            const btnText = document.getElementById('toggleAnswersText');
+            const btn = document.getElementById('toggleAnswersBtn');
+            
+            if (showAllAnswers) {
+                btnText.textContent = '🙈 إخفاء الإجابات غير المحلولة';
+                btn.classList.remove('bg-teal-700', 'hover:bg-teal-800');
+                btn.classList.add('bg-emerald-700', 'hover:bg-emerald-800');
+            } else {
+                btnText.textContent = '👁️ إظهار كافة الإجابات';
+                btn.classList.remove('bg-emerald-700', 'hover:bg-emerald-800');
+                btn.classList.add('bg-teal-700', 'hover:bg-teal-800');
+            }
+            renderQuestions();
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            showAllAnswers = false;
+            const btnText = document.getElementById('toggleAnswersText');
+            const btn = document.getElementById('toggleAnswersBtn');
+            btnText.textContent = '👁️ إظهار كافة الإجابات';
+            btn.classList.remove('bg-emerald-700', 'hover:bg-emerald-800');
+            btn.classList.add('bg-teal-700', 'hover:bg-teal-800');
+            renderQuestions();
+            updateStats();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateStats() {
+            const answeredIds = Object.keys(userAnswers);
+            const totalAnswered = answeredIds.length;
+            let correct = 0;
+            let wrong = 0;
+
+            answeredIds.forEach(id => {
+                const qObj = questionsData.find(q => q.id === Number(id));
+                if (qObj && userAnswers[id] === qObj.correct) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+            });
+
+            const percent = Math.round((totalAnswered / questionsData.length) * 100);
+            document.getElementById('answeredCount').textContent = totalAnswered;
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('wrongCount').textContent = wrong;
+            document.getElementById('progressPercent').textContent = `${percent}%`;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+        }
+    </script>
+</body>
+</html>
